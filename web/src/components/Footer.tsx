@@ -2,14 +2,9 @@ export function Footer() {
   return (
     <footer className="mt-auto bg-[var(--surface-subtle)]">
       <div className="mx-auto flex max-w-3xl flex-col gap-3 px-5 py-8 text-[12.5px] text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="font-serif text-[1.2rem] text-[var(--ink)]">
-            skills
-          </span>
-          <span className="font-mono text-[11px]">
-            MIT License
-          </span>
-        </div>
+        <span className="font-serif text-[1.2rem] text-[var(--ink)]">
+          skills
+        </span>
 
         <div className="flex items-center gap-5 font-mono text-[11.5px]">
           <a
