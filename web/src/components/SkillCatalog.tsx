@@ -8,6 +8,7 @@ import { CATEGORY_ORDER, type SkillCategory } from "@/data/skill-meta";
 import { buildInstallCommand, type CommandOptions } from "@/lib/command";
 import type { SkillSummary } from "@/lib/skills";
 import { CopyButton } from "./CopyButton";
+import SpringCheck from "./SpringCheck";
 
 type SkillCatalogProps = {
   skills: SkillSummary[];
@@ -370,20 +371,24 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                 </a>
               );
 
+            const skillLabel = (
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-[13.5px] font-medium text-[var(--ink)]">
+                  {item.kind === "internal" ? item.slug : item.name}
+                </span>
+                {item.kind === "external" && (
+                  <span className="shrink-0 font-mono text-[11px] font-normal text-[var(--ink-muted)]">
+                    @{item.author}
+                  </span>
+                )}
+              </span>
+            );
+
             if (viewMode === "grid") {
               return (
                 <div
                   key={item.slug}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isSelected}
                   onClick={() => toggleSkill(item.slug)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      toggleSkill(item.slug);
-                    }
-                  }}
                   className={`group flex flex-col justify-between border p-3 text-left rounded-lg cursor-pointer select-none ${
                     isSelected
                       ? "border-transparent bg-[var(--surface-subtle)]"
@@ -391,24 +396,25 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded transition-colors ${
-                          isSelected
-                            ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-                            : "border border-[var(--border-strong)] bg-[var(--bg)]"
-                        }`}
-                      >
-                        {isSelected && <Check className="h-3 w-3" strokeWidth={2.5} />}
-                      </span>
-                      <span className="truncate text-[13.5px] font-medium text-[var(--ink)]">
-                        {item.kind === "internal" ? item.slug : item.name}
-                      </span>
-                      {item.kind === "external" && (
-                        <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">
-                          @{item.author}
-                        </span>
-                      )}
+                    <div
+                      className="min-w-0 flex-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <SpringCheck
+                        checked={isSelected}
+                        onChange={() => toggleSkill(item.slug)}
+                        label={skillLabel}
+                        color="var(--ink)"
+                        fillColor="var(--accent)"
+                        checkColor="var(--accent-ink)"
+                        boxSize={18}
+                        boxRadius={5}
+                        fontSize={13.5}
+                        bounce={0.2}
+                        doneOpacity={1}
+                        strike="none"
+                        className="!min-h-0 max-w-full"
+                      />
                     </div>
 
                     {actionLink}
@@ -424,16 +430,7 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
             return (
               <div
                 key={item.slug}
-                role="button"
-                tabIndex={0}
-                aria-pressed={isSelected}
                 onClick={() => toggleSkill(item.slug)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleSkill(item.slug);
-                  }
-                }}
                 className={`group flex items-start justify-between gap-3 px-3 py-2.5 text-left rounded-md cursor-pointer select-none sm:items-center sm:gap-4 ${
                   isSelected
                     ? "bg-[var(--surface-subtle)]"
@@ -441,24 +438,25 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                 }`}
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-                  <div className="flex items-center gap-2.5 sm:w-56 sm:shrink-0">
-                    <span
-                      className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded transition-colors ${
-                        isSelected
-                          ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-                          : "border border-[var(--border-strong)] bg-[var(--bg)]"
-                      }`}
-                    >
-                      {isSelected && <Check className="h-3 w-3" strokeWidth={2.5} />}
-                    </span>
-                    <span className="truncate text-[13.5px] font-medium text-[var(--ink)]">
-                      {item.kind === "internal" ? item.slug : item.name}
-                    </span>
-                    {item.kind === "external" && (
-                      <span className="shrink-0 font-mono text-[11px] text-[var(--ink-muted)]">
-                        @{item.author}
-                      </span>
-                    )}
+                  <div
+                    className="sm:w-56 sm:shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <SpringCheck
+                      checked={isSelected}
+                      onChange={() => toggleSkill(item.slug)}
+                      label={skillLabel}
+                      color="var(--ink)"
+                      fillColor="var(--accent)"
+                      checkColor="var(--accent-ink)"
+                      boxSize={18}
+                      boxRadius={5}
+                      fontSize={13.5}
+                      bounce={0.2}
+                      doneOpacity={1}
+                      strike="none"
+                      className="!min-h-0 max-w-full"
+                    />
                   </div>
 
                   <p className="min-w-0 flex-1 pl-6.5 text-[13px] leading-snug text-[var(--ink-muted)] sm:pl-0">

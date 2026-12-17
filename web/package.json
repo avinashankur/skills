@@ -9,8 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "^4.5.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.475.0",
+    "motion": "^15.0.3",
     "next": "^15.2.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
