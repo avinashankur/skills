@@ -1,3 +1,4 @@
+import AnimatedContent from "@/components/AnimatedContent";
 import { CliGuide } from "@/components/CliGuide";
 import { CopyButton } from "@/components/CopyButton";
 import { DitherBackground } from "@/components/DitherBackground";
@@ -20,7 +21,14 @@ export default function HomePage() {
         {/* Editorial Hero */}
         <section className="relative flex min-h-[calc(100svh-57px)] items-center justify-center overflow-hidden">
           <DitherBackground />
-          <div className="relative z-10 mx-auto w-full max-w-3xl px-5 py-16 text-center">
+          <AnimatedContent
+            trigger="mount"
+            distance={24}
+            duration={0.65}
+            ease="power3.out"
+            stagger={0.07}
+            className="relative z-10 mx-auto w-full max-w-3xl px-5 py-16 text-center"
+          >
             <div className="inline-flex items-center gap-2 bg-[color-mix(in_srgb,var(--surface-subtle)_80%,transparent)] px-3 py-1 font-mono text-[11px] text-[var(--ink-muted)] rounded-full">
               <span>{pkg.name}</span>
               <span>·</span>
@@ -49,7 +57,7 @@ export default function HomePage() {
                 variant="solid"
               />
             </div>
-          </div>
+          </AnimatedContent>
         </section>
 
         {/* Interactive Catalog + Command Builder */}

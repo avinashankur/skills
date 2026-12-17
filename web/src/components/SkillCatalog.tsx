@@ -8,6 +8,7 @@ import { CATEGORY_ORDER, type SkillCategory } from "@/data/skill-meta";
 import { buildInstallCommand, type CommandOptions } from "@/lib/command";
 import type { SkillSummary } from "@/lib/skills";
 import { CopyButton } from "./CopyButton";
+import AnimatedList, { type AnimatedListItem } from "./AnimatedList";
 import SpringCheck from "./SpringCheck";
 
 type SkillCatalogProps = {
@@ -43,6 +44,19 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
     "All" | SkillCategory | "Community"
   >("All");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const sync = () =>
+      setIsDark(document.documentElement.classList.contains("dark"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
   const [options, setOptions] = useState<CommandOptions>({
     runner: "npx",
     scope: "project",
@@ -148,23 +162,6 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
     );
   }
 
-  function toggleSelectAll() {
-    const visibleSlugs = filteredItems.map((item) => item.slug);
-    const allVisibleSelected =
-      visibleSlugs.length > 0 &&
-      visibleSlugs.every((slug) => selected.includes(slug));
-
-    if (allVisibleSelected) {
-      setSelected((prev) => prev.filter((s) => !visibleSlugs.includes(s)));
-    } else {
-      setSelected((prev) => {
-        const next = new Set(prev);
-        for (const s of visibleSlugs) next.add(s);
-        return Array.from(next);
-      });
-    }
-  }
-
   const externalMap = useMemo(
     () => new Map(COMMUNITY_SKILLS.map((ext) => [ext.slug, ext])),
     [],
@@ -207,34 +204,25 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
     window.setTimeout(() => setShareCopied(false), 1800);
   }
 
-  const allVisibleSelected =
-    filteredItems.length > 0 &&
-    filteredItems.every((item) => selected.includes(item.slug));
+  const animatedListItems: AnimatedListItem[] = useMemo(
+    () =>
+      filteredItems.map((item) => ({
+        id: item.slug,
+        title: item.kind === "internal" ? item.slug : item.name,
+      })),
+    [filteredItems],
+  );
 
   return (
     <section id="catalog" className="mx-auto max-w-3xl px-5 py-14 md:py-16">
       {/* Clean single-row header */}
-      <div className="flex items-baseline justify-between pb-2">
-        <div className="flex items-baseline gap-3">
-          <h2 className="font-serif text-4xl tracking-[-0.02em] text-[var(--ink)]">
-            Skills
-          </h2>
-          <span className="font-mono text-[12px] text-[var(--ink-muted)]">
-            {catalogItems.length}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleSelectAll}
-          className={`h-7 px-2.5 text-[12px] font-medium rounded-md transition-colors cursor-pointer ${
-            allVisibleSelected
-              ? "bg-[var(--accent)] text-[var(--accent-ink)]"
-              : "bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
-          }`}
-        >
-          {allVisibleSelected ? "Clear all" : "Select all"}
-        </button>
+      <div className="flex items-baseline gap-3 pb-2">
+        <h2 className="font-serif text-4xl tracking-[-0.02em] text-[var(--ink)]">
+          Skills
+        </h2>
+        <span className="font-mono text-[12px] text-[var(--ink-muted)]">
+          {catalogItems.length}
+        </span>
       </div>
 
       {/* Search + view toggle + horizontally scrollable category filters */}
@@ -335,14 +323,10 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
             Reset
           </button>
         </div>
-      ) : (
+      ) : viewMode === "grid" ? (
         <div
-          key={viewMode}
-          className={
-            viewMode === "grid"
-              ? "mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
-              : "mt-4 space-y-0.5"
-          }
+          key="grid"
+          className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2"
         >
           {filteredItems.map((item) => {
             const isSelected = selected.includes(item.slug);
@@ -384,59 +368,112 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
               </span>
             );
 
-            if (viewMode === "grid") {
-              return (
-                <div
-                  key={item.slug}
-                  onClick={() => toggleSkill(item.slug)}
-                  className={`group flex flex-col justify-between border p-3 text-left rounded-lg cursor-pointer select-none ${
-                    isSelected
-                      ? "border-transparent bg-[var(--surface-subtle)]"
-                      : "border-[color-mix(in_srgb,var(--border)_45%,transparent)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_10px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div
-                      className="min-w-0 flex-1"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <SpringCheck
-                        checked={isSelected}
-                        onChange={() => toggleSkill(item.slug)}
-                        label={skillLabel}
-                        color="var(--ink)"
-                        fillColor="var(--accent)"
-                        checkColor="var(--accent-ink)"
-                        boxSize={18}
-                        boxRadius={5}
-                        fontSize={13.5}
-                        bounce={0.2}
-                        doneOpacity={1}
-                        strike="none"
-                        className="!min-h-0 max-w-full"
-                      />
-                    </div>
-
-                    {actionLink}
-                  </div>
-
-                  <p className="mt-1.5 pl-6.5 text-[12.5px] leading-snug text-[var(--ink-muted)]">
-                    {item.tagline}
-                  </p>
-                </div>
-              );
-            }
-
             return (
               <div
                 key={item.slug}
                 onClick={() => toggleSkill(item.slug)}
-                className={`group flex items-start justify-between gap-3 px-3 py-2.5 text-left rounded-md cursor-pointer select-none sm:items-center sm:gap-4 ${
+                className={`group flex flex-col justify-between border p-3 text-left rounded-lg cursor-pointer select-none ${
                   isSelected
-                    ? "bg-[var(--surface-subtle)]"
-                    : "hover:bg-[var(--surface-subtle)]/55"
+                    ? "border-transparent bg-[var(--surface-subtle)]"
+                    : "border-[color-mix(in_srgb,var(--border)_45%,transparent)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_10px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.05)]"
                 }`}
               >
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    className="min-w-0 flex-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <SpringCheck
+                      checked={isSelected}
+                      onChange={() => toggleSkill(item.slug)}
+                      label={skillLabel}
+                      color="var(--ink)"
+                      fillColor="var(--accent)"
+                      checkColor="var(--accent-ink)"
+                      boxSize={18}
+                      boxRadius={5}
+                      fontSize={13.5}
+                      bounce={0.2}
+                      doneOpacity={1}
+                      strike="none"
+                      className="!min-h-0 max-w-full"
+                    />
+                  </div>
+
+                  {actionLink}
+                </div>
+
+                <p className="mt-1.5 pl-6.5 text-[12.5px] leading-snug text-[var(--ink-muted)]">
+                  {item.tagline}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <AnimatedList
+          key="list"
+          items={animatedListItems}
+          frame={false}
+          theme={isDark ? "dark" : "light"}
+          width="100%"
+          maxHeight={480}
+          radius={8}
+          gap={4}
+          animation="pop"
+          stagger={0.03}
+          fadeSize={32}
+          displayScrollbar={false}
+          className="mt-4"
+          itemClassName="!bg-none !bg-transparent !shadow-none !px-3 !py-2 [&>span:last-child]:hidden"
+          onItemSelect={(_, index) => {
+            const target = filteredItems[index];
+            if (target) toggleSkill(target.slug);
+          }}
+          renderItem={(_entry, index) => {
+            const item = filteredItems[index];
+            if (!item) return null;
+            const isSelected = selected.includes(item.slug);
+            const actionLink =
+              item.kind === "internal" ? (
+                <Link
+                  href={`/skills/${item.slug}`}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`Inspect ${item.slug}`}
+                  title="Inspect SKILL.md"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[var(--ink-muted)] rounded-md transition-colors hover:text-[var(--ink)]"
+                >
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </Link>
+              ) : (
+                <a
+                  href={item.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`${item.name} by ${item.author} on GitHub`}
+                  title={`View ${item.author} repo`}
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[var(--ink-muted)] rounded-md transition-colors hover:text-[var(--ink)]"
+                >
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </a>
+              );
+
+            const skillLabel = (
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-[13.5px] font-medium text-[var(--ink)]">
+                  {item.kind === "internal" ? item.slug : item.name}
+                </span>
+                {item.kind === "external" && (
+                  <span className="shrink-0 font-mono text-[11px] font-normal text-[var(--ink-muted)]">
+                    @{item.author}
+                  </span>
+                )}
+              </span>
+            );
+
+            return (
+              <div className="flex w-full min-w-0 items-start justify-between gap-3 sm:items-center sm:gap-4">
                 <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
                   <div
                     className="sm:w-56 sm:shrink-0"
@@ -467,8 +504,8 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                 {actionLink}
               </div>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       {/* Floating Command Dock */}

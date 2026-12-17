@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import AnimatedContent from "./AnimatedContent";
 import { CopyButton } from "./CopyButton";
 
 const COMMANDS = [
@@ -30,8 +31,15 @@ export function CliGuide() {
       id="cli"
       className="flex min-h-screen items-center"
     >
-      <div className="mx-auto w-full max-w-3xl px-5 py-16">
-        <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-4">
+      <AnimatedContent
+        distance={28}
+        duration={0.6}
+        ease="power3.out"
+        stagger={0.08}
+        threshold={0.12}
+        className="mx-auto w-full max-w-3xl px-5 py-16"
+      >
+        <div className="flex items-baseline justify-between pb-2">
           <h2 className="font-serif text-4xl tracking-[-0.02em] text-[var(--ink)]">
             CLI &amp; Guide
           </h2>
@@ -112,7 +120,7 @@ export function CliGuide() {
             </p>
           </div>
         </div>
-      </div>
+      </AnimatedContent>
     </section>
   );
 }
