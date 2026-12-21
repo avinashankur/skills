@@ -44,7 +44,7 @@ Ensure every happy path has corresponding failure scenarios:
 
 When running `/create-spec clarify <feature>`:
 
-1. **Read `spec.md` and `specs/constitution.md` thoroughly.**
+1. **Read `spec.md` and `CONTEXT.md` (if it exists) thoroughly.**
 2. **Identify 2 to 4 highest-risk gaps.** Do not overwhelm the user with 15 trivial questions. Focus on decisions that will change the database schema, API signatures, or error handling.
 3. **Frame questions with concrete options**, rather than open-ended queries:
    - *Bad:* "How do you want to handle duplicate signups?"

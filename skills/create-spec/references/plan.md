@@ -128,4 +128,4 @@ Before moving to the **Tasks** phase, verify:
 - [ ] Are all affected files and components listed with their change type?
 - [ ] Are TypeScript/Zod interfaces and data models written out completely (not left as placeholders)?
 - [ ] Are HTTP routes, inputs, outputs, and status codes explicitly defined in a contract table?
-- [ ] Does the plan respect the project's `specs/constitution.md`?
+- [ ] Does the plan respect the project's `CONTEXT.md` and `ARCHITECTURE.md`?

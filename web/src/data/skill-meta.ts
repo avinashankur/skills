@@ -29,17 +29,6 @@ export type SkillMetaOverlay = {
 };
 
 export const SKILL_META: Record<string, SkillMetaOverlay> = {
-  bro: {
-    tagline: "Re-explain the last reply in plain language.",
-    category: "Communication",
-    commands: ["/bro"],
-    showcase: {
-      prompt: "/bro",
-      output:
-        "ok so basically: Next.js renders the skill pages when you build the site, not on every page load. It reads your local skills/ folder once, spits out static HTML, and Vercel serves those files fast.",
-      caption: "Preserves every fact, command, and file path while stripping consultant jargon.",
-    },
-  },
   caveman: {
     tagline: "Cut output tokens ~65%, keep full accuracy.",
     category: "Communication",
@@ -62,17 +51,6 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
       caption: "Reads actual entry points and modules before asking a single question.",
     },
   },
-  "create-pr": {
-    tagline: "Stage, branch, commit, push, and open a PR.",
-    category: "Git & Shipping",
-    commands: ["raise a PR", "open a PR"],
-    showcase: {
-      prompt: "raise a PR for the lockfile fix",
-      output:
-        "1. Staged 2 related files (src/core/manifest.ts, tests/manifest.test.ts)\n2. Proposed branch: fix/preserve-custom-skills -> Confirmed\n3. Delegated commit message to git-commit\n4. Pushed fix/preserve-custom-skills & opened PR #48 -> Closes #42",
-      caption: "Sequences staging, branch confirmation, commit, push, and gh PR creation.",
-    },
-  },
   "create-spec": {
     tagline: "Spec-driven planning, contracts, and task graphs.",
     category: "Specs & Docs",
@@ -93,17 +71,6 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
       output:
         "Generated DESIGN.md:\n  colors: { canvas: #F8F9F7, ink: #0D0E0D, hairline: #E3E5DF }\n  typography: { display: Instrument Serif, body: Inter, mono: JetBrains Mono }\n  components: sharp 2px buttons, 1px bordered command bar",
       caption: "Follows Google Labs' DESIGN.md spec so coding agents can match your visual system.",
-    },
-  },
-  "find-skills": {
-    tagline: "Discover installable skills for any workflow.",
-    category: "Meta & Prep",
-    commands: ["find a skill for ...", "is there a skill that ..."],
-    showcase: {
-      prompt: "is there a skill for turning a messy git working tree into clean commits?",
-      output:
-        "Match found: git-stage (clusters uncommitted changes into logical changesets) + git-commit.\nInstall: npx @avinashh/skills add git-stage git-commit",
-      caption: "Routes natural capability questions straight to installable skills.",
     },
   },
   fumadocs: {
@@ -150,17 +117,6 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
       caption: "Detects your repo's tracker automatically and keeps ticket format consistent.",
     },
   },
-  "npm-publish": {
-    tagline: "Release npm packages and sync GitHub tags.",
-    category: "Git & Shipping",
-    commands: ["/npm-publish", "publish to npm"],
-    showcase: {
-      prompt: "/npm-publish patch",
-      output:
-        "Pre-flight: working tree clean, on main, tests passing.\nBumped 2.6.0 -> 2.6.1, ran prepublishOnly (build + vitest),\npublished @avinashh/skills@2.6.1, pushed commit + tag v2.6.1.",
-      caption: "Pauses cleanly at auth/OTP gates and never skips build or test verification.",
-    },
-  },
   "project-docs": {
     tagline: "Generate READMEs, ADRs, architecture, and runbooks.",
     category: "Specs & Docs",
@@ -172,28 +128,6 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
       caption: "Supports Scaffold, Sync, Verify, and Update modes for living documentation.",
     },
   },
-  "redesign-existing-projects": {
-    tagline: "Audit generic UI patterns and upgrade polish.",
-    category: "Design & UI",
-    commands: ["redesign this page", "audit UI design"],
-    showcase: {
-      prompt: "audit our landing page for generic AI patterns and tighten the typography",
-      output:
-        "Findings (4): Inter-only hierarchy, uniform card padding, glowing blur blobs, weak contrast.\nApplied: Instrument Serif display scale, 1px hairline borders, removed decorative blurs.",
-      caption: "Upgrades what exists in your Tailwind/CSS stack without rewriting from scratch.",
-    },
-  },
-  "ship-it": {
-    tagline: "Full handoff: review, commit, PR, issue update.",
-    category: "Git & Shipping",
-    commands: ["ship this", "wrap this up"],
-    showcase: {
-      prompt: "ship this",
-      output:
-        "1. code-review: 0 blocking issues on Standards & Spec axes\n2. create-pr: staged 4 files -> branch feat/web-catalog -> committed -> PR #49 open\n3. issue-tracker: commented PR #49 on linked issue #41",
-      caption: "Composes your review, git, PR, and issue skills with a single decision gate.",
-    },
-  },
   "skill-creator": {
     tagline: "Create, evaluate, and benchmark agent skills.",
     category: "Meta & Prep",
@@ -203,6 +137,17 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
       output:
         "Ran trigger eval loop (20 queries: 12 positive, 8 near-miss negatives).\nPrecision 92% -> 100% | Recall 83% -> 100% after sharpening frontmatter triggers.",
       caption: "Includes grader, comparator, and eval viewer scripts out of the box.",
+    },
+  },
+  "ui-design": {
+    tagline: "Minimal UI standards for components and tokens.",
+    category: "Design & UI",
+    commands: ["build UI", "style this component"],
+    showcase: {
+      prompt: "build a settings card with a primary save button",
+      output:
+        "Created components/app/settings-card.tsx (kebab-case, outside components/ui/):\n  - Uses <Title> typography component and shadcn Button variant\n  - Semantic CSS variables only (no hardcoded palette utilities)\n  - Canonical Tailwind scale classes, no filler copy or em dashes",
+      caption: "Enforces semantic tokens, reusable components, and visual restraint without hardcoding fonts or colors.",
     },
   },
 };
