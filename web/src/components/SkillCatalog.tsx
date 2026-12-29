@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, LayoutGrid, LayoutList, Search, Share2, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Heart,
+  LayoutGrid,
+  LayoutList,
+  Search,
+  Share2,
+  X,
+} from "lucide-react";
 import { COMMUNITY_SKILLS, type ExternalSkill } from "@/data/community-skills";
 import { CATEGORY_ORDER, type SkillCategory } from "@/data/skill-meta";
 import { buildInstallCommand, type CommandOptions } from "@/lib/command";
@@ -36,12 +45,16 @@ type CatalogItem =
       searchBlob: string;
     };
 
+const FAVORITES_STORAGE_KEY = "skills:favorites";
+
 export function SkillCatalog({ skills }: SkillCatalogProps) {
   const [selected, setSelected] = useState<string[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [hasHydratedUrl, setHasHydratedUrl] = useState(false);
+  const [hasHydratedFavorites, setHasHydratedFavorites] = useState(false);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<
-    "All" | SkillCategory | "Community"
+    "All" | "Favourites" | SkillCategory | "Community"
   >("All");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [isDark, setIsDark] = useState(false);
@@ -135,6 +148,43 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
     window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   }, [selected, hasHydratedUrl]);
 
+  // Hydrate favorites from localStorage after mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter(
+            (slug, index, arr): slug is string =>
+              typeof slug === "string" &&
+              validSlugSet.has(slug) &&
+              arr.indexOf(slug) === index,
+          );
+          setFavorites(valid);
+        }
+      }
+    } catch {
+      // Ignore malformed or unavailable localStorage
+    }
+    setHasHydratedFavorites(true);
+  }, [validSlugSet]);
+
+  // Persist favorites to localStorage
+  useEffect(() => {
+    if (!hasHydratedFavorites) return;
+    try {
+      window.localStorage.setItem(
+        FAVORITES_STORAGE_KEY,
+        JSON.stringify(favorites),
+      );
+    } catch {
+      // Ignore quota or privacy-mode storage errors
+    }
+  }, [favorites, hasHydratedFavorites]);
+
+  const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
+
   const categories = useMemo(() => {
     const present = new Set(skills.map((s) => s.category));
     const internalCats: Array<SkillCategory | "Community"> =
@@ -148,18 +198,69 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return catalogItems.filter((item) => {
-      if (activeCategory !== "All" && item.category !== activeCategory) {
+      if (activeCategory === "Favourites") {
+        if (!favoriteSet.has(item.slug)) return false;
+      } else if (activeCategory !== "All" && item.category !== activeCategory) {
         return false;
       }
       if (!q) return true;
       return item.searchBlob.includes(q);
     });
-  }, [catalogItems, query, activeCategory]);
+  }, [catalogItems, query, activeCategory, favoriteSet]);
 
   function toggleSkill(slug: string) {
     setSelected((prev) =>
       prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
     );
+  }
+
+  function toggleFavorite(slug: string) {
+    setFavorites((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug],
+    );
+  }
+
+  const allFilteredSelected =
+    filteredItems.length > 0 &&
+    filteredItems.every((item) => selected.includes(item.slug));
+
+  function toggleSelectAllFiltered() {
+    const slugs = filteredItems.map((item) => item.slug);
+    if (allFilteredSelected) {
+      const slugSet = new Set(slugs);
+      setSelected((prev) => prev.filter((slug) => !slugSet.has(slug)));
+    } else {
+      setSelected((prev) => {
+        const next = new Set(prev);
+        for (const slug of slugs) next.add(slug);
+        return Array.from(next);
+      });
+    }
+  }
+
+  function toggleCategorySelection(
+    category: "All" | "Favourites" | SkillCategory | "Community",
+  ) {
+    const slugs = catalogItems
+      .filter((item) => {
+        if (category === "All") return true;
+        if (category === "Favourites") return favoriteSet.has(item.slug);
+        return item.category === category;
+      })
+      .map((item) => item.slug);
+    if (slugs.length === 0) return;
+
+    setSelected((prev) => {
+      const prevSet = new Set(prev);
+      const allSelected = slugs.every((slug) => prevSet.has(slug));
+      if (allSelected) {
+        const slugSet = new Set(slugs);
+        return prev.filter((slug) => !slugSet.has(slug));
+      }
+      const next = new Set(prev);
+      for (const slug of slugs) next.add(slug);
+      return Array.from(next);
+    });
   }
 
   const externalMap = useMemo(
@@ -230,18 +331,33 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]"
+              className="pointer-events-none absolute left-3 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]"
               strokeWidth={1.75}
             />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter skills..."
+              placeholder="Filter skills"
               aria-label="Filter skills"
-              className="h-9 w-full border border-transparent bg-[color-mix(in_srgb,var(--surface-subtle)_78%,transparent)] backdrop-blur-sm pl-9 pr-3 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] rounded-lg outline-none transition-colors focus:border-[var(--border-strong)]"
+              className="h-9 w-full border-0 bg-[color-mix(in_srgb,var(--surface-subtle)_78%,transparent)] backdrop-blur-sm pl-9 pr-3 text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-muted)] rounded-lg outline-none focus:outline-none focus:ring-0"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={toggleSelectAllFiltered}
+            disabled={filteredItems.length === 0}
+            className={`inline-flex h-9 w-[96px] shrink-0 items-center justify-center text-[12px] whitespace-nowrap rounded-lg bg-[color-mix(in_srgb,var(--surface-subtle)_78%,transparent)] backdrop-blur-sm transition-colors ${
+              filteredItems.length === 0
+                ? "text-[var(--ink-muted)]/50 cursor-not-allowed"
+                : allFilteredSelected
+                  ? "text-[var(--ink)] font-medium cursor-pointer"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+            }`}
+          >
+            {allFilteredSelected ? "Deselect all" : "Select all"}
+          </button>
 
           <div
             role="group"
@@ -284,7 +400,7 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
           aria-label="Filter skills by category"
           className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {(["All", ...categories] as const).map((category) => {
+          {(["All", "Favourites", ...categories] as const).map((category) => {
             const active = activeCategory === category;
             return (
               <button
@@ -293,6 +409,8 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveCategory(category)}
+                onDoubleClick={() => toggleCategorySelection(category)}
+                title={`Double-click to select or deselect all in ${category}`}
                 className={`shrink-0 whitespace-nowrap px-2.5 py-1 text-[12px] rounded-md transition-colors cursor-pointer ${
                   active
                     ? "bg-[var(--surface-subtle)] text-[var(--ink)] font-medium"
@@ -309,19 +427,36 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
       {/* Minimal Skill List */}
       {filteredItems.length === 0 ? (
         <div className="mt-6 bg-[var(--surface-subtle)]/60 p-8 text-center rounded-lg">
-          <p className="text-[13.5px] text-[var(--ink-muted)]">
-            No skills match &ldquo;{query}&rdquo;.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setActiveCategory("All");
-            }}
-            className="mt-3 inline-flex h-8 items-center bg-[var(--surface)] px-3 text-[12px] text-[var(--ink)] rounded-md cursor-pointer"
-          >
-            Reset
-          </button>
+          {activeCategory === "Favourites" && !query.trim() ? (
+            <>
+              <p className="text-[13.5px] text-[var(--ink-muted)]">
+                No favourites yet &mdash; click the heart on any skill to save it.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveCategory("All")}
+                className="mt-3 inline-flex h-8 items-center bg-[var(--surface)] px-3 text-[12px] text-[var(--ink)] rounded-md cursor-pointer"
+              >
+                Browse all skills
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-[13.5px] text-[var(--ink-muted)]">
+                No skills match &ldquo;{query}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setActiveCategory("All");
+                }}
+                className="mt-3 inline-flex h-8 items-center bg-[var(--surface)] px-3 text-[12px] text-[var(--ink)] rounded-md cursor-pointer"
+              >
+                Reset
+              </button>
+            </>
+          )}
         </div>
       ) : viewMode === "grid" ? (
         <div
@@ -330,6 +465,35 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
         >
           {filteredItems.map((item) => {
             const isSelected = selected.includes(item.slug);
+            const isFavorite = favoriteSet.has(item.slug);
+            const itemLabel = item.kind === "internal" ? item.slug : item.name;
+            const favoriteButton = (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(item.slug);
+                }}
+                aria-label={
+                  isFavorite
+                    ? `Remove ${itemLabel} from favourites`
+                    : `Add ${itemLabel} to favourites`
+                }
+                aria-pressed={isFavorite}
+                title={isFavorite ? "Remove from favourites" : "Add to favourites"}
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors cursor-pointer ${
+                  isFavorite
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
+              >
+                <Heart
+                  className="h-3.5 w-3.5"
+                  strokeWidth={1.75}
+                  fill={isFavorite ? "currentColor" : "none"}
+                />
+              </button>
+            );
             const actionLink =
               item.kind === "internal" ? (
                 <Link
@@ -400,7 +564,10 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                     />
                   </div>
 
-                  {actionLink}
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    {favoriteButton}
+                    {actionLink}
+                  </div>
                 </div>
 
                 <p className="mt-1.5 pl-6.5 text-[12.5px] leading-snug text-[var(--ink-muted)]">
@@ -434,6 +601,35 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
             const item = filteredItems[index];
             if (!item) return null;
             const isSelected = selected.includes(item.slug);
+            const isFavorite = favoriteSet.has(item.slug);
+            const itemLabel = item.kind === "internal" ? item.slug : item.name;
+            const favoriteButton = (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleFavorite(item.slug);
+                }}
+                aria-label={
+                  isFavorite
+                    ? `Remove ${itemLabel} from favourites`
+                    : `Add ${itemLabel} to favourites`
+                }
+                aria-pressed={isFavorite}
+                title={isFavorite ? "Remove from favourites" : "Add to favourites"}
+                className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors cursor-pointer ${
+                  isFavorite
+                    ? "text-[var(--ink)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                }`}
+              >
+                <Heart
+                  className="h-3.5 w-3.5"
+                  strokeWidth={1.75}
+                  fill={isFavorite ? "currentColor" : "none"}
+                />
+              </button>
+            );
             const actionLink =
               item.kind === "internal" ? (
                 <Link
@@ -501,7 +697,10 @@ export function SkillCatalog({ skills }: SkillCatalogProps) {
                   </p>
                 </div>
 
-                {actionLink}
+                <div className="flex shrink-0 items-center gap-0.5">
+                  {favoriteButton}
+                  {actionLink}
+                </div>
               </div>
             );
           }}
