@@ -140,14 +140,15 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
     },
   },
   "ui-design": {
-    tagline: "Minimal UI standards for components and tokens.",
+    tagline: "UI standards for React, Next.js, and Tailwind.",
     category: "Design & UI",
-    commands: ["build UI", "style this component"],
+    commands: ["build UI", "style this component", "review /design"],
     showcase: {
       prompt: "build a settings card with a primary save button",
       output:
-        "Created components/app/settings-card.tsx (kebab-case, outside components/ui/):\n  - Uses <Title> typography component and shadcn Button variant\n  - Semantic CSS variables only (no hardcoded palette utilities)\n  - Canonical Tailwind scale classes, no filler copy or em dashes",
-      caption: "Enforces semantic tokens, reusable components, and visual restraint without hardcoding fonts or colors.",
+        "Checked shadcn/ui setup (components/ui/ present) and built components/app/settings-card.tsx:\n  - Semantic CSS variables and canonical Tailwind scale classes\n  - Restrained motion with MotionConfig reducedMotion=\"user\"\n  - Clear empty/loading states, matched control heights, no filler copy",
+      caption:
+        "Covers components, tokens, states, motion, and /design route standards (references/design-system.md) without generic AI styling.",
     },
   },
 };
