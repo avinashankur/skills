@@ -139,7 +139,7 @@ export const SKILL_META: Record<string, SkillMetaOverlay> = {
       caption: "Includes grader, comparator, and eval viewer scripts out of the box.",
     },
   },
-  "ui-design": {
+  "ui-ux": {
     tagline: "UI standards for React, Next.js, and Tailwind.",
     category: "Design & UI",
     commands: ["build UI", "style this component", "review /design"],

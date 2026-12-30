@@ -1,5 +1,5 @@
 ---
-name: ui-design
+name: ui-ux
 description: Reusable UI and visual design standards for React, Next.js, and Tailwind CSS repositories. Use this whenever creating, editing, styling, or reviewing UI components, pages, layouts, or visual design work.
 ---
 
