@@ -29,17 +29,6 @@ export type SkillMetaOverlay = {
 };
 
 export const SKILL_META: Record<string, SkillMetaOverlay> = {
-  caveman: {
-    tagline: "Cut output tokens ~65%, keep full accuracy.",
-    category: "Communication",
-    commands: ["/caveman", "/caveman lite|full|ultra"],
-    showcase: {
-      prompt: '"/caveman Why does this React component re-render on every parent update?"',
-      output:
-        "New object ref each render. Inline `{}` prop = new ref = child re-render.\nFix: wrap prop in `useMemo`, or move static object outside component.",
-      caption: "Drops articles, filler, and pleasantries while keeping code and technical facts exact.",
-    },
-  },
   codeviva: {
     tagline: "Codebase mock interviews and HTML question bank.",
     category: "Meta & Prep",
